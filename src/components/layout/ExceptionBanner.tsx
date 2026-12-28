@@ -39,6 +39,7 @@ export function ExceptionBanner({
         {exceptions.map((ex) => {
           const urgency = getExceptionUrgency(ex, todayKey);
           const text = formatExceptionAlert(ex, todayKey);
+          const showBadge = ex.id !== "tijdelijke-sluiting";
           return (
             <div
               key={ex.id}
@@ -50,7 +51,7 @@ export function ExceptionBanner({
                 <Clock className="mt-0.5 h-5 w-5 shrink-0 sm:mt-0" />
               )}
               <div className="min-w-0 flex-1">
-                {urgency === "tomorrow" && (
+                {showBadge && urgency === "tomorrow" && (
                   <span
                     className={`mr-2 inline-block rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wide ${
                       hasClosed && ex.fullyClosed
@@ -61,7 +62,7 @@ export function ExceptionBanner({
                     Morgen
                   </span>
                 )}
-                {urgency === "active" && (
+                {showBadge && urgency === "active" && (
                   <span
                     className={`mr-2 inline-block rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wide ${
                       hasClosed && ex.fullyClosed

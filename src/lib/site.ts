@@ -152,6 +152,8 @@ export function formatExceptionAlert(
   c: SpecialDay,
   todayKey: string,
 ): string {
+  if (c.id === REBRAND_CLOSURE_ID) return "Vandaag gesloten";
+
   const urgency = getExceptionUrgency(c, todayKey);
   const note = c.note ? ` — ${c.note}` : "";
   const range = formatDateRange(c.startDate, c.endDate);
@@ -189,6 +191,8 @@ export function formatExceptionAlert(
 }
 
 export function formatSpecialDayLine(c: SpecialDay) {
+  if (c.id === REBRAND_CLOSURE_ID) return "Vandaag gesloten";
+
   const range = formatDateRange(c.startDate, c.endDate);
   if (c.fullyClosed) {
     return `${c.title}: ${range} — gesloten${c.note ? ` (${c.note})` : ""}`;
@@ -265,14 +269,19 @@ export function computeOpenStatus(
 
   // Uitzondering: hele dag gesloten
   if (special?.fullyClosed) {
-    const detail =
-      special.id === REBRAND_CLOSURE_ID
-        ? `t.e.m. ${format(special.endDate, "d MMMM", { locale: nl })}`
-        : special.note || special.title;
+    if (special.id === REBRAND_CLOSURE_ID) {
+      return {
+        isOpen: false,
+        label: "Gesloten",
+        detail: "Vandaag gesloten",
+        closure: special,
+        specialHours: null as null | { openTime: string; closeTime: string },
+      };
+    }
     return {
       isOpen: false,
       label: "Tijdelijk gesloten",
-      detail,
+      detail: special.note || special.title,
       closure: special,
       specialHours: null as null | { openTime: string; closeTime: string },
     };

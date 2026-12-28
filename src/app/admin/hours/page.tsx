@@ -9,8 +9,6 @@ import { DAY_NAMES, formatDateRange } from "@/lib/site";
 import { format } from "date-fns";
 import { nl } from "date-fns/locale";
 import {
-  CLOSURE_FROM,
-  CLOSURE_UNTIL,
   NEW_SITE_ORIGIN,
   REBRAND_ON,
   dateKeyToUtcNoon,
@@ -43,12 +41,8 @@ export default async function AdminHoursPage({
       <section className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-950">
         <h2 className="font-semibold">Automatische overgang</h2>
         <p className="mt-1 leading-relaxed">
-          Van{" "}
-          {formatDateRange(
-            dateKeyToUtcNoon(CLOSURE_FROM),
-            dateKeyToUtcNoon(CLOSURE_UNTIL),
-          )}{" "}
-          zien klanten op de site alleen een tijdelijke sluiting. Vanaf{" "}
+          Tot de overgang zien klanten alleen “Vandaag gesloten”, zonder
+          einddatum. Vanaf{" "}
           {format(dateKeyToUtcNoon(REBRAND_ON), "d MMMM yyyy", { locale: nl })}{" "}
           gaan bezoekers van mathcomputers.be automatisch naar{" "}
           {NEW_SITE_ORIGIN.replace("https://", "")}. Beheer en inloggen blijven
