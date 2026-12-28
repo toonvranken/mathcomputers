@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { MapPin, Phone, Clock } from "lucide-react";
-import type { OpeningHours, SiteSettings, SpecialClosure } from "@prisma/client";
+import type { OpeningHours, SiteSettings } from "@prisma/client";
 import {
   formatHoursSummary,
   formatExceptionAlert,
@@ -18,7 +18,7 @@ export function Footer({
 }: {
   settings: SiteSettings;
   hours: OpeningHours[];
-  closures: SpecialClosure[];
+  closures: SpecialDay[];
   highlightedExceptions?: SpecialDay[];
   todayKey?: string;
 }) {

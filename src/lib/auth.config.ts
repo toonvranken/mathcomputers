@@ -1,4 +1,6 @@
 import type { NextAuthConfig } from "next-auth";
+import { NextResponse } from "next/server";
+import { rebrandRedirectUrl } from "@/lib/rebrand";
 
 // Edge-safe config (no Prisma / Node APIs)
 export const authConfig = {
@@ -9,6 +11,15 @@ export const authConfig = {
   session: { strategy: "jwt" },
   callbacks: {
     authorized({ auth, request }) {
+      const target = rebrandRedirectUrl({
+        hostname: request.nextUrl.hostname,
+        forwardedHost: request.headers.get("x-forwarded-host"),
+        host: request.headers.get("host"),
+        pathname: request.nextUrl.pathname,
+        search: request.nextUrl.search,
+      });
+      if (target) return NextResponse.redirect(target, 301);
+
       const isAdmin = request.nextUrl.pathname.startsWith("/admin");
       if (isAdmin) return !!auth?.user;
       return true;

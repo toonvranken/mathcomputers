@@ -1,6 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { format } from "date-fns";
 import { nl } from "date-fns/locale";
+import {
+  CLOSURE_FROM,
+  CLOSURE_UNTIL,
+  dateKeyToUtcNoon,
+} from "@/lib/rebrand";
 
 /** Altijd Belgische winkeluren, ongeacht VPS-tijdzone (meestal UTC). */
 export const SHOP_TIMEZONE = "Europe/Brussels";
@@ -86,6 +91,22 @@ export function toBrusselsDateKey(date: Date) {
     month: "2-digit",
     day: "2-digit",
   }).format(date);
+}
+
+const REBRAND_CLOSURE_ID = "tijdelijke-sluiting";
+
+/** Vaste sluiting tot de doorverwijzing. Niet in de database, zodat klanten geen nieuwe naam zien. */
+export function rebrandClosure(): SpecialDay {
+  return {
+    id: REBRAND_CLOSURE_ID,
+    title: "Tijdelijk gesloten",
+    startDate: dateKeyToUtcNoon(CLOSURE_FROM),
+    endDate: dateKeyToUtcNoon(CLOSURE_UNTIL),
+    note: null,
+    fullyClosed: true,
+    openTime: null,
+    closeTime: null,
+  };
 }
 
 function isActiveOnDay(c: SpecialDay, dateKey: string) {
@@ -203,8 +224,13 @@ export async function getSiteData() {
     );
   }
 
+  const closuresForShop =
+    brussels.dateKey <= CLOSURE_UNTIL
+      ? [rebrandClosure(), ...closures]
+      : closures;
+
   // Alle toekomstige/huidige uitzonderingen (footer e.d. verderop)
-  const upcomingClosures = closures.filter(
+  const upcomingClosures = closuresForShop.filter(
     (c) => toBrusselsDateKey(c.endDate) >= brussels.dateKey,
   );
 
@@ -220,7 +246,7 @@ export async function getSiteData() {
     highlightedExceptions,
     todayKey: brussels.dateKey,
     services,
-    openStatus: computeOpenStatus(hours, closures),
+    openStatus: computeOpenStatus(hours, closuresForShop),
   };
 }
 
@@ -239,10 +265,14 @@ export function computeOpenStatus(
 
   // Uitzondering: hele dag gesloten
   if (special?.fullyClosed) {
+    const detail =
+      special.id === REBRAND_CLOSURE_ID
+        ? `t.e.m. ${format(special.endDate, "d MMMM", { locale: nl })}`
+        : special.note || special.title;
     return {
       isOpen: false,
       label: "Tijdelijk gesloten",
-      detail: special.note || special.title,
+      detail,
       closure: special,
       specialHours: null as null | { openTime: string; closeTime: string },
     };
